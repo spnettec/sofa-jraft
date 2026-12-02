@@ -4,7 +4,7 @@
 
     <groupId>com.github.heyoulin.sofa-jraft</groupId>
     <artifactId>jraft-parent</artifactId>
-    <version>1.4.1.1.B</version>
+    <version>1.4.1.2.B</version>
     <packaging>pom</packaging>
 
     <name>${project.groupId}:${project.artifactId}</name>
@@ -64,7 +64,7 @@
     <properties>
         <affinity.version>3.27ea1</affinity.version>
         <asm.version>9.11.1</asm.version>
-        <bolt.version>1.6.20.2.B</bolt.version>
+        <bolt.version>1.6.20.3.B</bolt.version>
         <commons.compress.version>1.28.0</commons.compress.version>
         <commons.io.version>2.22.0</commons.io.version>
         <commons.lang3.version>3.22.0</commons.lang3.version>
