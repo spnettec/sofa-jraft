@@ -284,7 +284,7 @@ public class AppendEntriesRequestProcessorTest extends BaseNodeRequestProcessorT
 
         Mockito.verify(rpcCtx0).sendResponse(msg);
         Mockito.verify(rpcCtx1).sendResponse(msg);
-        Mockito.verify(oldRpcCtx, Mockito.never()).sendResponse(Mockito.anyObject());
+        Mockito.verify(oldRpcCtx, Mockito.never()).sendResponse(Mockito.any());
     }
 
 }

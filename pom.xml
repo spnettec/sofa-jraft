@@ -4,7 +4,7 @@
 
     <groupId>com.github.heyoulin.sofa-jraft</groupId>
     <artifactId>jraft-parent</artifactId>
-    <version>1.4.1.B</version>
+    <version>1.4.1.1.B</version>
     <packaging>pom</packaging>
 
     <name>${project.groupId}:${project.artifactId}</name>
@@ -63,41 +63,41 @@
 
     <properties>
         <affinity.version>3.27ea1</affinity.version>
-        <asm.version>9.10.1</asm.version>
-        <bolt.version>1.6.20.1.B</bolt.version>
+        <asm.version>9.11.1</asm.version>
+        <bolt.version>1.6.20.2.B</bolt.version>
         <commons.compress.version>1.28.0</commons.compress.version>
         <commons.io.version>2.22.0</commons.io.version>
-        <commons.lang3.version>3.21.0</commons.lang3.version>
+        <commons.lang3.version>3.22.0</commons.lang3.version>
         <disruptor.version>4.0.0</disruptor.version>
         <hamcrest.version>2.2</hamcrest.version>
         <hessian.version>4.0.66</hessian.version>
-        <io.grpc.version>1.82.0</io.grpc.version>
-        <jackson.databind.version>3.2.3</jackson.databind.version>
-        <jackson.dataformat.version>3.2.3</jackson.dataformat.version>
+        <io.grpc.version>1.86.0</io.grpc.version>
+        <jackson.databind.version>3.3.0</jackson.databind.version>
+        <jackson.dataformat.version>3.3.0</jackson.dataformat.version>
         <jacoco.path>${project.build.directory}/jacoco.exec</jacoco.path>
         <jacoco.skip>true</jacoco.skip>
         <java.source.version>17</java.source.version>
         <java.target.version>17</java.target.version>
-        <jctools.version>4.0.6</jctools.version>
+        <jctools.version>4.0.7</jctools.version>
         <jmh.version>1.37</jmh.version>
-        <jna.version>5.18.1</jna.version>
+        <jna.version>5.19.1</jna.version>
         <jsr305.version>3.0.2</jsr305.version>
         <junit-jupiter.version>5.10.2</junit-jupiter.version>
         <log4j.version>2.26.1</log4j.version>
         <main.user.dir>${user.dir}</main.user.dir>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>${maven.compiler.source}</maven.compiler.target>
-        <metrics.version>4.2.38</metrics.version>
-        <mockito.version>5.23.0</mockito.version>
-        <netty.version>4.2.19.Final</netty.version>
+        <metrics.version>4.2.40</metrics.version>
+        <mockito.version>5.25.0</mockito.version>
+        <netty.version>4.2.21.Final</netty.version>
         <powermock.version>2.0.9</powermock.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.encoding>UTF-8</project.encoding>
         <protobuf-maven-plugin.version>0.6.1</protobuf-maven-plugin.version>
         <protobuf.version>4.36.2</protobuf.version>
-        <protoc.version>4.34.1</protoc.version>
+        <protoc.version>4.36.2</protoc.version>
         <protostuff.version>1.8.0</protostuff.version>
-        <rocksdb.version>11.0.4</rocksdb.version>
+        <rocksdb.version>11.8.1</rocksdb.version>
         <slf4j.version>2.0.20</slf4j.version>
     </properties>
 
