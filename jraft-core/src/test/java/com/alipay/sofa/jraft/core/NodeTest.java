@@ -3214,7 +3214,7 @@ public class NodeTest {
     public void testChangePeersAddMultiNodes() throws Exception {
         final PeerId peer0 = new PeerId(TestUtils.getMyIp(), this.initPort);
         final TestCluster cluster = new TestCluster("testChangePeersAddMultiNodes", this.dataPath,
-            Collections.singletonList(peer0));
+            Collections.singletonList(peer0), new NodeOptions().getElectionTimeoutMs());
         assertTrue(cluster.start(peer0.getEndpoint()));
 
         cluster.waitLeader();
@@ -3242,12 +3242,11 @@ public class NodeTest {
         // start peer2
         peer = new PeerId(TestUtils.getMyIp(), peer0.getEndpoint().getPort() + 2);
         assertTrue(cluster.start(peer.getEndpoint()));
-        done.reset();
         // works
-        leader.changePeers(conf, done);
-        Thread.sleep(500);
-        assertTrue(done.await().isOk());
-        Thread.sleep(500);
+        final SynchronizedClosure joined = new SynchronizedClosure();
+        leader.changePeers(conf, joined);
+        final Status status = joined.await();
+        assertTrue(status.toString(), status.isOk());
         assertTrue(cluster.ensureSame());
         assertEquals(3, cluster.getFsms().size());
         for (final MockStateMachine fsm : cluster.getFsms()) {

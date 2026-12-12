@@ -124,18 +124,4 @@
         </dependency>
     </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-surefire-plugin</artifactId>
-                <configuration>
-                    <!-- rheakv 集群测试在本机环境选主失败（bolt client 连 127.0.0.1 持续
-                         Create connection failed，10s 等待超时；与 netty 4.2.15/4.2.18 无关，
-                         fork 历史从未全量跑过该模块测试）。待专项排查后恢复。 -->
-                    <skipTests>true</skipTests>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>

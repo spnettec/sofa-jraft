@@ -19,10 +19,13 @@ package com.alipay.sofa.jraft.rhea.storage.rhea;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.ServerSocket;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.stream.Collectors;
 
 import com.alipay.sofa.jraft.util.concurrent.FixedThreadsExecutorGroup;
 import tools.jackson.core.JacksonException;
@@ -40,6 +43,7 @@ import com.alipay.sofa.jraft.rhea.errors.NotLeaderException;
 import com.alipay.sofa.jraft.rhea.options.RheaKVStoreOptions;
 import com.alipay.sofa.jraft.rhea.storage.StorageType;
 import com.alipay.sofa.jraft.rhea.util.Lists;
+import com.alipay.sofa.jraft.util.Endpoint;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.dataformat.yaml.YAMLFactory;
 import tools.jackson.dataformat.yaml.YAMLMapper;
@@ -61,6 +65,8 @@ public class RheaKVTestCluster {
 
     private List<RheaKVStore>     stores         = new CopyOnWriteArrayList<>();
 
+    private int[]                ports;
+
     protected void start(final StorageType storageType) throws Exception {
         start(storageType, true);
     }
@@ -68,9 +74,18 @@ public class RheaKVTestCluster {
     protected void start(final StorageType storageType, final boolean deleteFiles) throws Exception {
         if (deleteFiles) {
             deleteFiles();
+            try (ServerSocket first = new ServerSocket(0);
+                 ServerSocket second = new ServerSocket(0);
+                 ServerSocket third = new ServerSocket(0)) {
+                this.ports = new int[] { first.getLocalPort(), second.getLocalPort(), third.getLocalPort() };
+            }
         }
-        for (final String c : CONF) {
+        final String initialServerList = clusterPeers() + "/learner";
+        for (int i = 0; i < CONF.length; i++) {
+            final String c = CONF[i];
             final RheaKVStoreOptions opts = readOpts(c);
+            opts.setInitialServerList(initialServerList);
+            opts.getStoreEngineOptions().setServerAddress(new Endpoint("127.0.0.1", this.ports[i]));
             opts.getStoreEngineOptions().setStorageType(storageType);
             final RheaKVStore rheaKVStore = new DefaultRheaKVStore();
             if (rheaKVStore.init(opts)) {
@@ -82,6 +97,10 @@ public class RheaKVTestCluster {
         for (final Long id : REGION_IDS) {
             getLeaderStore(id);
         }
+    }
+
+    protected String clusterPeers() {
+        return Arrays.stream(this.ports).mapToObj(port -> "127.0.0.1:" + port).collect(Collectors.joining(","));
     }
 
     protected void shutdown() throws Exception {

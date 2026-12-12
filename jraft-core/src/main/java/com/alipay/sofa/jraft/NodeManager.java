@@ -40,11 +40,13 @@ import com.alipay.sofa.jraft.util.concurrent.ConcurrentHashSet;
  */
 public class NodeManager {
 
-    private static final NodeManager                INSTANCE = new NodeManager();
+    private static final NodeManager                INSTANCE         = new NodeManager();
 
-    private final ConcurrentMap<NodeId, Node>       nodeMap  = new ConcurrentHashMap<>();
-    private final ConcurrentMap<String, List<Node>> groupMap = new ConcurrentHashMap<>();
-    private final ConcurrentHashSet<Endpoint>       addrSet  = new ConcurrentHashSet<>();
+    private final ConcurrentMap<NodeId, Node>       nodeMap          = new ConcurrentHashMap<>();
+    private final ConcurrentMap<String, List<Node>> groupMap         = new ConcurrentHashMap<>();
+    private final ConcurrentHashSet<Endpoint>       addrSet          = new ConcurrentHashSet<>();
+    // Several Raft groups can share one listener. Each group releases only its own registration.
+    private final ConcurrentMap<Endpoint, Integer>  serviceAddresses = new ConcurrentHashMap<>();
 
     public static NodeManager getInstance() {
         return INSTANCE;
@@ -54,10 +56,8 @@ public class NodeManager {
      * Return true when RPC service is registered.
      */
     public boolean serverExists(final Endpoint addr) {
-        if (addr.getIp().equals(Utils.IP_ANY)) {
-            return this.addrSet.contains(new Endpoint(Utils.IP_ANY, addr.getPort()));
-        }
-        return this.addrSet.contains(addr);
+        final Endpoint endpoint = addr.getIp().equals(Utils.IP_ANY) ? new Endpoint(Utils.IP_ANY, addr.getPort()) : addr;
+        return this.addrSet.contains(endpoint) || this.serviceAddresses.containsKey(endpoint);
     }
 
     /**
@@ -72,6 +72,14 @@ public class NodeManager {
      */
     public void addAddress(final Endpoint addr) {
         this.addrSet.add(addr);
+    }
+
+    void retainServiceAddress(final Endpoint addr) {
+        this.serviceAddresses.merge(addr, 1, Integer::sum);
+    }
+
+    void releaseServiceAddress(final Endpoint addr) {
+        this.serviceAddresses.computeIfPresent(addr, (endpoint, count) -> count == 1 ? null : count - 1);
     }
 
     /**
@@ -107,6 +115,7 @@ public class NodeManager {
         this.groupMap.clear();
         this.nodeMap.clear();
         this.addrSet.clear();
+        this.serviceAddresses.clear();
     }
 
     /**

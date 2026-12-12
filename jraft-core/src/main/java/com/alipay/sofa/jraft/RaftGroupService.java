@@ -123,14 +123,49 @@ public class RaftGroupService {
         if (StringUtils.isBlank(this.groupId)) {
             throw new IllegalArgumentException("Blank group id:" + this.groupId);
         }
-        //Adds RPC server to Server.
-        NodeManager.getInstance().addAddress(this.serverId.getEndpoint());
-
-        this.node = RaftServiceFactory.createAndInitRaftNode(this.groupId, this.serverId, this.nodeOptions);
-        if (startRpcServer) {
-            this.rpcServer.init(null);
-        } else if (rpcServer == null || !rpcServer.isStarted()) {
-            LOG.warn("RPC server is not started in RaftGroupService.");
+        if (startRpcServer && this.rpcServer == null) {
+            throw new IllegalStateException("RPC server must be set before starting the RaftGroupService.");
+        }
+        final NodeManager nodeManager = NodeManager.getInstance();
+        final Endpoint endpoint = this.serverId.getEndpoint();
+        nodeManager.retainServiceAddress(endpoint);
+        boolean startingOwnedRpcServer = false;
+        try {
+            this.node = RaftServiceFactory.createRaftNode(this.groupId, this.serverId);
+            if (!this.node.init(this.nodeOptions)) {
+                throw new IllegalStateException("Fail to init node, please see the logs to find the reason.");
+            }
+            if (startRpcServer) {
+                startingOwnedRpcServer = !this.sharedRpcServer && !this.rpcServer.isStarted();
+                if (!this.rpcServer.init(null)) {
+                    throw new IllegalStateException("Failed to start RPC server at " + endpoint);
+                }
+            } else if (this.rpcServer == null || !this.rpcServer.isStarted()) {
+                LOG.warn("RPC server is not started in RaftGroupService.");
+            }
+        } catch (final Throwable failure) {
+            try {
+                if (startingOwnedRpcServer && this.rpcServer.isStarted()) {
+                    this.rpcServer.shutdown();
+                }
+            } catch (final Throwable cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            try {
+                if (this.node != null) {
+                    this.node.shutdown();
+                    this.node.join();
+                }
+            } catch (final InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                failure.addSuppressed(interrupted);
+            } catch (final Throwable cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            } finally {
+                this.node = null;
+                nodeManager.releaseServiceAddress(endpoint);
+            }
+            throw failure;
         }
         this.started = true;
         LOG.info("Start the RaftGroupService successfully.");
@@ -165,7 +200,7 @@ public class RaftGroupService {
             this.rpcServer = null;
         }
         this.node.shutdown();
-        NodeManager.getInstance().removeAddress(this.serverId.getEndpoint());
+        NodeManager.getInstance().releaseServiceAddress(this.serverId.getEndpoint());
         this.started = false;
         LOG.info("Stop the RaftGroupService successfully.");
     }

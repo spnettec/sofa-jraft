@@ -1142,7 +1142,7 @@ public abstract class AbstractRheaKVStoreTest extends RheaKVTestCluster {
         final RheaKVCliService cliService = RheaKVServiceFactory.createAndInitRheaKVCliService(opts);
         final long newRegionId = 101;
         final String groupId = JRaftHelper.getJRaftGroupId("rhea_test", regionId);
-        final Configuration conf = JRaftUtils.getConfiguration("127.0.0.1:18181,127.0.0.1:18182,127.0.0.1:18183");
+        final Configuration conf = JRaftUtils.getConfiguration(clusterPeers());
         final Status st = cliService.rangeSplit(regionId, newRegionId, groupId, conf);
         System.err.println("Status:" + st);
         assertTrue(st.isOk());
